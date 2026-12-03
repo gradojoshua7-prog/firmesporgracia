@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nueva contraseña — Firmes por Gracia</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #000; color: #fff; font: 17px/1.6 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 420px; margin: 0 auto; padding: 64px 20px; }
+  h1 { font-family: Georgia, serif; font-weight: 600; font-size: 28px; }
+  p { color: #d4d4d4; }
+  input { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid #2a2a2a; background: #141414; color: #fff; font-size: 16px; margin: 6px 0 14px; }
+  button { width: 100%; padding: 14px; border-radius: 999px; border: 0; background: #fff; color: #000; font-weight: 600; font-size: 16px; }
+  #msg { margin-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Nueva contraseña</h1>
+<p>Escribe tu nueva contraseña (mínimo 8 caracteres).</p>
+<form id="f">
+  <input id="p1" type="password" autocomplete="new-password" placeholder="Nueva contraseña" minlength="8" required>
+  <input id="p2" type="password" autocomplete="new-password" placeholder="Repítela" minlength="8" required>
+  <button type="submit">Guardar</button>
+</form>
+<p id="msg"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
+<script>
+  // Clave pública (publishable) de la app; el enlace del correo trae la sesión temporal de recuperación.
+  var sb = supabase.createClient('https://yzuibhnciecvfpghrnrq.supabase.co', 'sb_publishable_XJVloklKtK778Oe_rF_L3w_Bf6QB3UZ');
+  var msg = document.getElementById('msg');
+  document.getElementById('f').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var a = document.getElementById('p1').value, b = document.getElementById('p2').value;
+    if (a !== b) { msg.textContent = 'Las contraseñas no coinciden.'; return; }
+    var r = await sb.auth.updateUser({ password: a });
+    if (r.error) { msg.textContent = 'El enlace venció o ya se usó. Pide otro desde la app («Olvidé mi contraseña»).'; return; }
+    await sb.auth.signOut();
+    document.getElementById('f').style.display = 'none';
+    msg.innerHTML = 'Listo. Abre Firmes por Gracia e inicia sesión con tu nueva contraseña.<br><br><a href="palabraviva://comunidad/entrar" style="color:#fff">Abrir la app</a>';
+  });
+</script>
+</body>
+</html>
